@@ -3,12 +3,9 @@
 #include <ArduinoJson.h>
 #include <time.h>
 
-// ================= WIFI =================
-const char* ssid = "Redmi Note 11 Pro";
-const char* password = "1234567890";
-
-// ================= MICROSERVICE B =================
-const char* serverURL = "http://10.17.146.189:8001/traiter";
+// Wi-Fi credentials and the Microservice B URL live in config.h
+// (copy config.example.h; config.h is git-ignored).
+#include "config.h"
 
 // ================= NTP =================
 const char* ntpServer = "pool.ntp.org";
