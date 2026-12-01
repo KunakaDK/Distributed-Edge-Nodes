@@ -1,30 +1,40 @@
-import requests
 import json
 import time
 
+import requests
+
 BASE_URL = "http://localhost:8001"
 
+
 def afficher(titre, reponse):
-    print(f"\n{'='*55}")
+    print(f"\n{'=' * 55}")
     print(f"  {titre}")
-    print(f"{'='*55}")
+    print(f"{'=' * 55}")
     print(json.dumps(reponse.json(), indent=2, ensure_ascii=False))
 
-# Payload de base 
-def payload(temperature=25.0, humidity=60.0, pressure=1013.0,
-            voltage=3.3, current=0.5, device_id="edge-node-01"):
+
+# Payload de base
+def payload(
+    temperature=25.0,
+    humidity=60.0,
+    pressure=1013.0,
+    voltage=3.3,
+    current=0.5,
+    device_id="edge-node-01",
+):
     return {
-        "device_id":    device_id,
-        "timestamp":    "2026-05-05T14:32:01.123Z",
-        "temperature":  temperature,
-        "humidity":     humidity,
-        "pressure":     pressure,
+        "device_id": device_id,
+        "timestamp": "2026-05-05T14:32:01.123Z",
+        "temperature": temperature,
+        "humidity": humidity,
+        "pressure": pressure,
         "acceleration": {"x": 0.12, "y": -0.03, "z": 9.81},
-        "gyroscope":    {"x": 0.001, "y": 0.002, "z": -0.001},
-        "voltage":      voltage,
-        "current":      current,
-        "gps":          {"lat": 35.5765, "lon": -5.3682}
+        "gyroscope": {"x": 0.001, "y": 0.002, "z": -0.001},
+        "voltage": voltage,
+        "current": current,
+        "gps": {"lat": 35.5765, "lon": -5.3682},
     }
+
 
 # ── Test 1 : Health check ─────────────────────────────────────────────────
 print("\n💚 Test 1 : Health check")
@@ -63,9 +73,7 @@ assert r.json()["alertes_emises"] >= 1, "Alerte voltage attendue"
 
 # ── Test 7 : Plusieurs alertes simultanées ────────────────────────────────
 print("\n🚨 Test 7 : Plusieurs alertes simultanées")
-r = requests.post(f"{BASE_URL}/traiter", json=payload(
-    temperature=35.0, humidity=90.0, voltage=2.0
-))
+r = requests.post(f"{BASE_URL}/traiter", json=payload(temperature=35.0, humidity=90.0, voltage=2.0))
 afficher("POST /traiter → alertes multiples", r)
 assert r.json()["alertes_emises"] >= 3, "3 alertes attendues"
 
@@ -74,7 +82,7 @@ print("\n📊 Test 8 : Agrégation (5 mesures puis GET /agregat)")
 temps = [22.0, 24.5, 23.0, 25.5, 21.0]
 for i, t in enumerate(temps):
     requests.post(f"{BASE_URL}/traiter", json=payload(temperature=t))
-    print(f"  Mesure {i+1} envoyée : {t}°C")
+    print(f"  Mesure {i + 1} envoyée : {t}°C")
 
 r = requests.get(f"{BASE_URL}/agregat")
 afficher("GET /agregat → moyenne calculée", r)
@@ -101,7 +109,7 @@ debut = time.time()
 requests.post(f"{BASE_URL}/traiter", json=payload(temperature=35.0))
 latence_ms = (time.time() - debut) * 1000
 print(f"\n  Latence mesurée : {latence_ms:.2f} ms")
-print(f"  Objectif        : < 50 ms (réseau local)")
+print("  Objectif        : < 50 ms (réseau local)")
 if latence_ms < 50:
     print("  ✅ Objectif atteint")
 else:
